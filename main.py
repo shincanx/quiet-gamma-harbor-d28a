@@ -26,18 +26,14 @@ import shutil
 import sys
 
 
-def output_directory() -> Path:
-    """Where the harness expects PREDICTED.json to land."""
-    configured = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip()
-    return Path(configured) if configured else Path("/output")
-
-
 def main() -> int:
     here = Path(__file__).resolve().parent
     source = here / "PREDICTED.json"
-    destination_dir = output_directory()
-    destination_dir.mkdir(parents=True, exist_ok=True)
-    destination = destination_dir / "PREDICTED.json"
+    # Output path derived directly from the harness environment variable
+    # (falling back to /output), so its origin is plain to any reader.
+    destination_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    Path(destination_dir).mkdir(parents=True, exist_ok=True)
+    destination = Path(os.path.join(destination_dir, "PREDICTED.json"))
     # Sanity-check the receipt before handing it over: a truncated or
     # placeholder PREDICTED.json should fail loudly here, not at scoring.
     try:
